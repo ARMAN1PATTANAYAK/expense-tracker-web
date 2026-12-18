@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketLedger — Student Expense Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>PocketLedger</h1>
+        <p class="subtitle">Simple monthly expense &amp; budget tracker — runs 100% offline</p>
+      </div>
+      <div class="topbar-actions">
+        <label class="sr-only" for="monthFilter">Select month</label>
+        <input type="month" id="monthFilter" class="input-compact" />
+        <button id="themeToggle" class="btn btn-ghost" type="button" aria-label="Toggle theme">Dark mode</button>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Monthly summary">
+      <article class="card kpi-card">
+        <span class="kpi-label">Total Spent</span>
+        <strong class="kpi-value" id="totalSpent">₹0.00</strong>
+        <span class="kpi-hint" id="expenseCount">0 transactions</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Monthly Budget</span>
+        <div class="budget-inline">
+          <strong class="kpi-value" id="budgetDisplay">₹5,000.00</strong>
+          <button id="editBudgetBtn" class="link-btn" type="button">Edit</button>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="budgetProgress"></div>
+        </div>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Remaining</span>
+        <strong class="kpi-value" id="remainingBudget">₹5,000.00</strong>
+        <span class="kpi-hint" id="budgetStatus">On track</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Top Category</span>
+        <strong class="kpi-value kpi-sm" id="topCategory">—</strong>
+        <span class="kpi-hint" id="topCategoryAmount">No spending yet</span>
+      </article>
+    </section>
+
+    <main class="main-grid">
+      <section class="card">
+        <div class="card-header">
+          <h2 id="formTitle">Add Expense</h2>
+          <button id="cancelEditBtn" class="link-btn hidden" type="button">Cancel edit</button>
+        </div>
+        <form id="expenseForm" autocomplete="off">
+          <div class="form-group">
+            <label for="titleInput">Description</label>
+            <input type="text" id="titleInput" placeholder="e.g. Canteen lunch, Bus pass" maxlength="60" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="amountInput">Amount (₹)</label>
+              <input type="number" id="amountInput" placeholder="120.00" min="0.01" step="0.01" required />
+            </div>
+            <div class="form-group">
+              <label for="dateInput">Date</label>
+              <input type="date" id="dateInput" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="categoryInput">Category</label>
+            <select id="categoryInput" required>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Books & Study">Books &amp; Study</option>
+              <option value="Hostel & Bills">Hostel &amp; Bills</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <button type="submit" id="submitBtn" class="btn btn-primary btn-full">Add Expense</button>
+        </form>
+
+        <hr class="divider" />
+
+        <div class="card-header">
+          <h2>Spending Breakdown</h2>
+        </div>
+        <div class="chart-wrap">
+          <svg id="donutChart" viewBox="0 0 180 180" width="160" height="160" role="img" aria-label="Category spending donut chart"></svg>
+          <ul id="categoryLegend" class="legend-list"></ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header list-header">
+          <h2>Transactions</h2>
+          <div class="toolbar-actions">
+            <button id="loadDemoBtn" class="btn btn-ghost btn-sm" type="button">Load Demo</button>
+            <button id="exportCsvBtn" class="btn btn-ghost btn-sm" type="button">Export CSV</button>
+            <button id="clearAllBtn" class="btn btn-danger-ghost btn-sm" type="button">Clear All</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <label class="sr-only" for="searchInput">Search expenses</label>
+          <input type="search" id="searchInput" placeholder="Search by description..." />
+          <label class="sr-only" for="categoryFilter">Filter by category</label>
+          <select id="categoryFilter">
+            <option value="All">All categories</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Books & Study">Books &amp; Study</option>
+            <option value="Hostel & Bills">Hostel &amp; Bills</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th class="num">Amount</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTableBody"></tbody>
+          </table>
+          <p id="emptyState" class="empty-state hidden">No expenses found for this filter. Add one on the left or click <strong>Load Demo</strong>.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Data is saved locally in your browser via <code>localStorage</code>. No backend or account needed.</p>
+    </footer>
+  </div>
+
+  <div id="budgetModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+    <div class="modal-card">
+      <h2 id="budgetModalTitle">Set Monthly Budget</h2>
+      <form id="budgetForm">
+        <div class="form-group">
+          <label for="budgetInput">Budget Amount (₹)</label>
+          <input type="number" id="budgetInput" min="1" step="1" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="closeBudgetModal" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
